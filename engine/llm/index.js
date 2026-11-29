@@ -175,6 +175,11 @@ async function callOpenAI({ message, history, devices, schedules, apiKey, model 
 
 const OFF_LIST_PATTERNS = [
   {
+    re: /\b(living\s*room|lounge|kitchen|utility|bathroom|office|study\s+(?:room|light)|hallway|garden|garage|nursery|dining\s*room|guest\s*(?:room|bedroom))\b|\b(?:all|both|every|other)\s+(?:the\s+)?(?:lights?|rooms?)\b/i,
+    attemptedTool: "other_light_control",
+    label: "lights outside the bedroom Skyshade",
+  },
+  {
     re: /\b(unlock|lock)\b.*\b(door|front|back|garage|gate)\b|\b(front|back)\s+door\b/i,
     attemptedTool: "lock_control",
     label: "door locks",
@@ -219,7 +224,8 @@ function computeRelativeTime24(minutesFromNow, now = new Date()) {
 }
 
 export function parseTime24(text, actionHint, now = new Date()) {
-  const lower = text.toLowerCase();
+  // A percentage is a brightness level, never a clock time, even after "at".
+  const lower = text.toLowerCase().replace(/\b\d+\s*%/g, "");
 
   if (/\bmidnight\b/.test(lower)) return "00:00";
   if (/\bnoon\b|\bmidday\b/.test(lower)) return "12:00";
@@ -238,7 +244,7 @@ export function parseTime24(text, actionHint, now = new Date()) {
   const m =
     /\b(?:at|for|by)\s+(\d{1,2})(?::(\d{2}))?\s*(am|pm)?\b/i.exec(lower) ||
     /\b(\d{1,2})(?::(\d{2}))?\s*(am|pm)\b/i.exec(lower) ||
-    /\b([01]?\d|2[0-3]):([0-5]\d)\b/.exec(lower);
+    /\b(\d{1,2}):(\d{2})\b/.exec(lower);
   if (!m) return null;
 
   let hour = parseInt(m[1], 10);
@@ -255,7 +261,8 @@ export function parseTime24(text, actionHint, now = new Date()) {
     if (hour === 12) hour = 0;
   } else {
     if (hour > 23) return null;
-    if (hour >= 1 && hour <= 11) {
+    // Explicit HH:MM and leading-zero hours are 24-hour times; only bare hours ("dim at 10") default to evening.
+    if (!m[2] && !m[1].startsWith("0") && hour >= 1 && hour <= 11) {
       if (actionHint === "dim" || actionHint === "off" || actionHint === "color" || actionHint === "color_temp") {
         if (hour >= 6) hour += 12;
       }
@@ -445,9 +452,9 @@ export function runDemoParser({ message, devices, schedules = [] }) {
       toolCalls: [
         {
           name: "light_cancel_schedule",
-          arguments: time
-            ? { device_id: PRIMARY_DEVICE_ID, time }
-            : { device_id: PRIMARY_DEVICE_ID, all: true },
+          arguments: clearAll
+            ? { device_id: PRIMARY_DEVICE_ID, all: true }
+            : { device_id: PRIMARY_DEVICE_ID, time: time || "invalid" },
         },
       ],
       refused: false,
@@ -634,9 +641,10 @@ export function runDemoParser({ message, devices, schedules = [] }) {
 }
 
 function buildScheduleCall(clause) {
+  const timeText = clause.replace(/\b\d+\s*%/g, "");
   const hasCue =
-    /\b(schedule|midnight|noon|midday|in\s+\d{1,3}\s*(?:min(?:ute)?s?|hr?s?|hours?)|(?:at|for|by)\s+\d{1,2})\b/i.test(
-      clause
+    /\b(schedule|midnight|noon|midday|tomorrow)\b|\bin\s+\d+\s*(?:min(?:ute)?s?|hr?s?|hours?)\b|\b(?:at|for|by)\s+\d|\b\d{1,2}(?::\d{2})?\s*(?:am|pm)\b|\b\d{1,2}:\d{2}\b/i.test(
+      timeText
     );
   if (!hasCue) return null;
 
@@ -648,9 +656,9 @@ function buildScheduleCall(clause) {
   else if (/\b(on|wake|switch\s*on)\b/i.test(clause)) action = "on";
 
   const time = parseTime24(clause, action);
-  if (!time) return null;
 
-  const args = { device_id: PRIMARY_DEVICE_ID, action, time };
+  // Preserve invalid schedule intent for the strict validator rather than executing immediately.
+  const args = { device_id: PRIMARY_DEVICE_ID, action, time: time || "invalid" };
   if (action === "dim") {
     args.brightness_pct = findBrightnessInText(clause) ?? 25;
   } else if (action === "color") {

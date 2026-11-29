@@ -443,10 +443,13 @@ export function runDemoParser({ message, devices, schedules = [] }) {
     };
   }
 
-  // 3. Cancel / clear schedules ("cancel all schedules", "cancel 22:00")
-  if (/\b(cancel|delete|remove|clear)\b.*(?:\bschedules?\b|\b\d)/i.test(lower)) {
-    const clearAll = /\b(all|every|clear\s+schedules|remove\s+schedules)\b/i.test(lower);
-    const time = clearAll ? null : parseTime24(lower, "off");
+  // 3. Cancel / clear schedules ("cancel all schedules", "cancel 22:00", "cancel all 22:00 timers")
+  if (/\b(cancel|delete|remove|clear)\b.*(?:\bschedules?\b|\btimers?\b|\b\d)/i.test(lower)) {
+    // "All 22:00 timers" still carries a time constraint — never widen it to all: true.
+    const hasTime = /\d|\b(midnight|noon|midday)\b/i.test(lower);
+    const clearAll =
+      !hasTime && /\b(all|every|clear\s+schedules|remove\s+schedules)\b/i.test(lower);
+    const time = parseTime24(lower, "off");
     return {
       provider: "demo",
       model: "ukkei-local-parser",
@@ -543,6 +546,17 @@ export function runDemoParser({ message, devices, schedules = [] }) {
       model: "ukkei-local-parser",
       reply: "",
       toolCalls: [schedCall],
+      refused: false,
+    };
+  }
+
+  // 7b. Explicit power-off takes precedence over scene/mood presets ("turn off study mode")
+  if (/\b(turn\s+off|switch\s+off|lights?\s+off|power\s+off|shut\s+off)\b|^off$/i.test(lower)) {
+    return {
+      provider: "demo",
+      model: "ukkei-local-parser",
+      reply: "",
+      toolCalls: extractImmediateLightCalls(lower, light),
       refused: false,
     };
   }

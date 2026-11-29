@@ -467,6 +467,7 @@ export function runDemoParser({ message, devices, schedules = [] }) {
     const hasTime = /\d|\b(at|for|by|midnight|noon|midday)\b/i.test(timingText);
     const clearAll =
       !hasTime &&
+      (!/\b\d+\s+(?:schedules?|timers?)\b/i.test(lower) || /\b(all|every)\b/i.test(lower)) &&
       /^(?:please\s+)?(?:(?:cancel|delete|remove|clear)\s+(?:all|every)\s+(?:(?:my|the|our)\s+)?(?:schedules?|timers?)|(?:clear|remove)\s+(?:schedules|timers))(?:\s+please)?[.!]?$/i.test(
         timingText
       );

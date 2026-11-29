@@ -1087,6 +1087,9 @@ input[type="color"] {
   min-height: 160px;
   scroll-behavior: smooth;
 }
+.chat-lamp-preview {
+  display: none;
+}
 .message {
   display: flex;
   flex-direction: column;
@@ -1724,7 +1727,40 @@ dialog form > p {
     padding-left: 10px;
   }
   .chat-form input {
+    font-size: 16px;
+  }
+  .chat-lamp-preview {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 16px;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--pale);
+  }
+  .chat-lamp-icon {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+    border-radius: 12px;
+    background: var(--preview-color);
+    color: #273e32;
+  }
+  .chat-lamp-preview strong,
+  .chat-lamp-preview small {
+    display: block;
     font-size: 12px;
+  }
+  .chat-lamp-preview small {
+    font-size: 11px;
+  }
+  .chat-lamp-status {
+    margin-left: auto;
+    font-size: 10px;
+    color: var(--text-muted);
   }
   .prompts {
     padding: 0 13px 11px;

@@ -290,6 +290,8 @@ function findKelvinInText(lower) {
 }
 
 function findBrightnessInText(lower, currentPct = 75) {
+  // Clock times are not brightness levels ("dim 7:30" uses the default 25% dim).
+  lower = lower.replace(/\b\d{1,2}:\d{2}(?:\s*(?:am|pm))?\b|\b\d{1,2}\s*(?:am|pm)\b/gi, "");
   // Relative adjustments: "up by 20%", "down 15%", "halve it"
   if (/\b(halve|half)\b/i.test(lower)) {
     return Math.max(5, Math.round(currentPct / 2));
@@ -441,8 +443,8 @@ export function runDemoParser({ message, devices, schedules = [] }) {
     };
   }
 
-  // 3. Cancel / clear schedules
-  if (/\b(cancel|delete|remove|clear)\b.*\bschedule/i.test(lower)) {
+  // 3. Cancel / clear schedules ("cancel all schedules", "cancel 22:00")
+  if (/\b(cancel|delete|remove|clear)\b.*(?:\bschedules?\b|\b\d)/i.test(lower)) {
     const clearAll = /\b(all|every|clear\s+schedules|remove\s+schedules)\b/i.test(lower);
     const time = clearAll ? null : parseTime24(lower, "off");
     return {
@@ -518,6 +520,19 @@ export function runDemoParser({ message, devices, schedules = [] }) {
         };
       }
     }
+  }
+
+  // 6b. Refuse explicit calendar dates / "tomorrow" until day-aware scheduling exists
+  if (/\b(tomorrow|next\s+(?:week|month|monday|tuesday|wednesday|thursday|friday|saturday|sunday)|on\s+(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday))\b/i.test(lower)) {
+    return {
+      provider: "demo",
+      model: "ukkei-local-parser",
+      reply:
+        'Skyshade schedules currently support 24-hour times (e.g. "dim at 22:00") and relative timers (e.g. "turn off in 30 minutes"), not specific calendar dates or "tomorrow".',
+      toolCalls: [],
+      refused: true,
+      refusalReason: "Date-specific scheduling ('tomorrow' / calendar day) is not supported by the current light_schedule schema.",
+    };
   }
 
   // 7. Scheduled action ("dim the bedroom at 10", "turn off in 30 minutes", "turn off at midnight")
@@ -643,7 +658,7 @@ export function runDemoParser({ message, devices, schedules = [] }) {
 function buildScheduleCall(clause) {
   const timeText = clause.replace(/\b\d+\s*%/g, "");
   const hasCue =
-    /\b(schedule|midnight|noon|midday|tomorrow)\b|\bin\s+\d+\s*(?:min(?:ute)?s?|hr?s?|hours?)\b|\b(?:at|for|by)\s+\d|\b\d{1,2}(?::\d{2})?\s*(?:am|pm)\b|\b\d{1,2}:\d{2}\b/i.test(
+    /\b(schedule|midnight|noon|midday)\b|\bin\s+\d+\s*(?:min(?:ute)?s?|hr?s?|hours?)\b|\b(?:at|for|by)\s+\d|\b\d{1,2}(?::\d{2})?\s*(?:am|pm)\b|\b\d{1,2}:\d{2}\b/i.test(
       timeText
     );
   if (!hasCue) return null;

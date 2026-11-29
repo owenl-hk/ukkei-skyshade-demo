@@ -408,8 +408,21 @@ function extractImmediateLightCalls(clause, light) {
 
 export function runDemoParser({ message, devices, schedules = [] }) {
   const text = String(message || "").trim();
-  const lower = text.toLowerCase();
+  const lower = text.toLowerCase().replace(/[‘’]/g, "'");
   const light = devices[0];
+
+  // Fixed demo parser: refuse negated/disable commands rather than guessing which clause is negated.
+  if (/\b(?:don't|dont|do\s+not|never|not|without|avoid|disable|deactivate)\b/i.test(lower)) {
+    return {
+      provider: "demo",
+      model: "ukkei-local-parser",
+      reply:
+        'I cannot safely interpret negated commands in the local parser. Nothing changed — please send one positive command such as "Movie night" or "Turn off the light".',
+      toolCalls: [],
+      refused: true,
+      refusalReason: "Negated or disable phrasing is refused by the local parser to avoid executing the opposite action.",
+    };
+  }
 
   // 1. Off-list check — refuse cleanly and include an attempted off-list tool call so
   //    the server validator explicitly demonstrates blocking it!
@@ -443,10 +456,11 @@ export function runDemoParser({ message, devices, schedules = [] }) {
     };
   }
 
-  // 3. Cancel / clear schedules ("cancel all schedules", "cancel 22:00", "cancel all 22:00 timers")
+  // 3. Cancel / clear schedules ("cancel all schedules", "cancel 22:00", "cancel all 22:00 timers", "cancel all 3 schedules")
   if (/\b(cancel|delete|remove|clear)\b.*(?:\bschedules?\b|\btimers?\b|\b\d)/i.test(lower)) {
-    // "All 22:00 timers" still carries a time constraint — never widen it to all: true.
-    const hasTime = /\d|\b(midnight|noon|midday)\b/i.test(lower);
+    // "All 22:00 timers" still carries a time constraint, while "all 3 schedules" is a count, not a clock time.
+    const timingText = lower.replace(/\b\d+\s+(?:schedules?|timers?)\b/gi, "");
+    const hasTime = /\d|\b(midnight|noon|midday)\b/i.test(timingText);
     const clearAll =
       !hasTime && /\b(all|every|clear\s+schedules|remove\s+schedules)\b/i.test(lower);
     const time = parseTime24(lower, "off");

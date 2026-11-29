@@ -458,11 +458,18 @@ export function runDemoParser({ message, devices, schedules = [] }) {
 
   // 3. Cancel / clear schedules ("cancel all schedules", "cancel 22:00", "cancel all 22:00 timers", "cancel all 3 schedules")
   if (/\b(cancel|delete|remove|clear)\b.*(?:\bschedules?\b|\btimers?\b|\b\d)/i.test(lower)) {
-    // "All 22:00 timers" still carries a time constraint, while "all 3 schedules" is a count, not a clock time.
-    const timingText = lower.replace(/\b\d+\s+(?:schedules?|timers?)\b/gi, "");
-    const hasTime = /\d|\b(midnight|noon|midday)\b/i.test(timingText);
+    // Count removal preserves the noun and never erases an explicit clock cue ("at 10 schedules").
+    // Unbounded bulk deletion requires a complete canonical bulk phrase.
+    const timingText = lower
+      .replace(/\b\d+(\s+(?:schedules?|timers?)\b)/gi, "$1")
+      .replace(/\s+/g, " ")
+      .trim();
+    const hasTime = /\d|\b(at|for|by|midnight|noon|midday)\b/i.test(timingText);
     const clearAll =
-      !hasTime && /\b(all|every|clear\s+schedules|remove\s+schedules)\b/i.test(lower);
+      !hasTime &&
+      /^(?:please\s+)?(?:(?:cancel|delete|remove|clear)\s+(?:all|every)\s+(?:(?:my|the|our)\s+)?(?:schedules?|timers?)|(?:clear|remove)\s+(?:schedules|timers))(?:\s+please)?[.!]?$/i.test(
+        timingText
+      );
     const time = parseTime24(lower, "off");
     return {
       provider: "demo",

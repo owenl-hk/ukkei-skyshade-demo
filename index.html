@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ukkei — Skyshade AI</title>
+    <meta name="theme-color" content="#23372C" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Ukkei" />
+    <link rel="icon" type="image/png" href="./icon-192.png" />
+    <link rel="apple-touch-icon" href="./icon-192.png" />
+    <link rel="manifest" href="./manifest.webmanifest" crossorigin="use-credentials" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 18h6" />
+              <path d="M10 22h4" />
+              <path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.2 1 2h6c0-.8.4-1.5 1-2A7 7 0 0 0 12 2Z" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="brand-title">Ukkei</h1>
+            <p class="brand-sub">Your home in your hands</p>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <div class="mode-switch" role="group" aria-label="Backend mode">
+            <button type="button" id="modeDemoBtn" class="mode-btn active">Demo</button>
+            <button type="button" id="modeLiveBtn" class="mode-btn">Live</button>
+          </div>
+          <button type="button" id="openSettingsBtn" class="icon-btn" aria-label="Settings" title="Settings">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3" />
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="status-strip" id="statusStrip">
+        <span id="statusBannerText">Demo mode: mock Skyshade light · server tool validation active</span>
+        <span class="provider-pill" id="providerPill">Built-in Demo</span>
+      </div>
+
+      <main class="workspace">
+        <!-- Left column: Skyshade light visual + manual controls + schedules + activity -->
+        <section class="device-column" aria-label="Skyshade light controls">
+          <div class="card hero-card" id="lampHeroCard">
+            <div class="lamp-stage">
+              <div class="lamp-ambient" id="lampAmbient"></div>
+              <div class="lamp-cord"></div>
+              <div class="lamp-fixture" id="lampFixture">
+                <div class="lamp-dome"></div>
+                <div class="lamp-diffuser" id="lampDiffuser"></div>
+              </div>
+            </div>
+
+            <div class="lamp-header">
+              <div>
+                <div class="lamp-title-row">
+                  <h2 id="deviceName">Skyshade light</h2>
+                  <span class="smart-badge">Smart</span>
+                </div>
+                <p class="lamp-meta" id="deviceMeta">Bedroom · Artika Skyshade · 100% · 4000 K</p>
+              </div>
+              <div class="lamp-header-actions">
+                <button type="button" id="undoBtn" class="mini-btn" disabled title="Undo last light change">Undo</button>
+                <button
+                  type="button"
+                  id="powerToggle"
+                  class="toggle-switch on"
+                  role="switch"
+                  aria-checked="true"
+                  aria-label="Toggle Skyshade light"
+                >
+                  <span class="toggle-knob"></span>
+                </button>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <div class="control-label">
+                <span>Brightness</span>
+                <span class="mono-val" id="brightnessReadout">100%</span>
+              </div>
+              <input
+                type="range"
+                id="brightnessSlider"
+                min="1"
+                max="100"
+                value="100"
+                aria-label="Skyshade light brightness"
+              />
+            </div>
+
+            <div class="control-group">
+              <div class="control-label">
+                <span>Warm to cool</span>
+                <span class="mono-val" id="kelvinReadout">4000 K</span>
+              </div>
+              <input
+                type="range"
+                id="kelvinSlider"
+                min="2700"
+                max="6500"
+                step="100"
+                value="4000"
+                aria-label="Skyshade light warm to cool temperature"
+              />
+              <div class="slider-ends">
+                <span>Warm (2700 K)</span>
+                <span>Cool (6500 K)</span>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <div class="control-label">
+                <span>Colour</span>
+                <span class="mono-val" id="colorReadout">Neutral White · 0°, 0%</span>
+              </div>
+              <div
+                id="colorSpectrum"
+                class="color-spectrum"
+                role="slider"
+                tabindex="0"
+                aria-label="Skyshade 2D colour picker"
+              >
+                <div id="spectrumThumb" class="spectrum-thumb"></div>
+              </div>
+              <div class="color-swatches" id="colorSwatches">
+                <button type="button" class="swatch" data-color="warm orange" style="--sw:#FF8C3B" title="Warm Orange"></button>
+                <button type="button" class="swatch" data-color="amber" style="--sw:#FFB347" title="Amber"></button>
+                <button type="button" class="swatch" data-color="sunset" style="--sw:#FF6B4A" title="Sunset"></button>
+                <button type="button" class="swatch" data-color="pink" style="--sw:#FF66B3" title="Pink"></button>
+                <button type="button" class="swatch" data-color="lavender" style="--sw:#B99BFF" title="Lavender"></button>
+                <button type="button" class="swatch" data-color="sky blue" style="--sw:#38BDF8" title="Sky Blue"></button>
+                <button type="button" class="swatch" data-color="teal" style="--sw:#14B8A6" title="Teal"></button>
+                <button type="button" class="swatch" data-color="mint" style="--sw:#6EE7B7" title="Mint"></button>
+                <label class="swatch custom-swatch" title="Custom colour">
+                  <input type="color" id="customColorInput" value="#FF8C3B" aria-label="Pick custom colour" />
+                  <span>+</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="scenes-row">
+              <span class="section-eyebrow">Scenes</span>
+              <div class="scene-pills">
+                <button type="button" class="scene-btn" data-prompt="Goodnight">Goodnight</button>
+                <button type="button" class="scene-btn" data-prompt="Movie night">Movie night</button>
+                <button type="button" class="scene-btn" data-prompt="Reading mode">Reading</button>
+                <button type="button" class="scene-btn" data-prompt="Morning">Morning</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Schedules -->
+          <div class="card">
+            <div class="card-head">
+              <h3>Schedules</h3>
+              <span class="count-pill" id="scheduleCount">0</span>
+            </div>
+            <div id="scheduleList" class="schedule-list">
+              <p class="empty-hint">No schedules yet. Try asking “dim the bedroom at 10”.</p>
+            </div>
+          </div>
+
+          <!-- Tabs: Activity / Allowed Tools / Server Log -->
+          <div class="card">
+            <div class="tab-bar" role="tablist">
+              <button type="button" class="tab-btn active" data-tab="activity">Activity</button>
+              <button type="button" class="tab-btn" data-tab="tools">Allowed tools</button>
+              <button type="button" class="tab-btn" data-tab="audit">Validation log</button>
+            </div>
+            <div id="tab-activity" class="tab-panel active">
+              <ol id="activityList" class="activity-list"></ol>
+            </div>
+            <div id="tab-tools" class="tab-panel">
+              <div class="tools-panel-head">
+                <p class="panel-note">
+                  Fixed allowlist for <code>lights</code> (Skyshade). Any tool outside this list is blocked on the server before execution.
+                </p>
+                <button type="button" id="rogueTestBtn" class="mini-btn danger-text">Test rogue call</button>
+              </div>
+              <div id="rogueTestOutput" class="rogue-output hidden"></div>
+              <ul id="toolRegistryList" class="tool-registry-list"></ul>
+            </div>
+            <div id="tab-audit" class="tab-panel">
+              <div id="auditList" class="audit-list">
+                <p class="empty-hint">No validated tool calls yet.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Right column: AI Assistant Chat -->
+        <section class="chat-column" aria-label="Skyshade AI chat">
+          <div class="card chat-card">
+            <div class="chat-header">
+              <div>
+                <h2 class="chat-title">Skyshade assistant</h2>
+                <p class="chat-subtitle">Natural-language control with strict server-side tool validation</p>
+              </div>
+              <button type="button" id="clearChatBtn" class="ghost-btn">Clear</button>
+            </div>
+
+            <div class="chat-messages" id="chatMessages" aria-live="polite"></div>
+
+            <div class="prompt-chips" aria-label="Example commands">
+              <button type="button" class="chip" data-prompt="Make it warm orange">Make it warm orange</button>
+              <button type="button" class="chip" data-prompt="Dim the bedroom at 10">Dim the bedroom at 10</button>
+              <button type="button" class="chip" data-prompt="Set brightness to 35% and 2700K">35% &amp; 2700K</button>
+              <button type="button" class="chip" data-prompt="Turn off in 30 minutes">Off in 30 mins</button>
+              <button type="button" class="chip chip-refuse" data-prompt="Unlock the front door">Unlock front door (off-list)</button>
+            </div>
+
+            <form id="chatForm" class="chat-input-bar">
+              <input
+                type="text"
+                id="chatInput"
+                placeholder="Ask Skyshade… e.g. “make it warm orange” or “dim at 10”"
+                autocomplete="off"
+                required
+              />
+              <button type="submit" id="sendBtn" class="primary-btn">Send</button>
+            </form>
+          </div>
+        </section>
+      </main>
+
+      <footer class="app-footer">
+        <span>Ukkei Skyshade AI Prototype</span>
+        <span aria-hidden="true">·</span>
+        <a href="https://app.devin.ai/sessions/e6e994a7e7904923821f2b3434dd8a8a" target="_blank" rel="noreferrer">Request changes</a>
+      </footer>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settingsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settingsHeading">
+      <div class="modal-card">
+        <div class="modal-head">
+          <h2 id="settingsHeading">Assistant &amp; Home Assistant settings</h2>
+          <button type="button" id="closeSettingsBtn" class="icon-btn" aria-label="Close settings">✕</button>
+        </div>
+
+        <form id="settingsForm" class="settings-form">
+          <fieldset class="settings-group">
+            <legend>Device backend</legend>
+            <label class="radio-row">
+              <input type="radio" name="backendMode" value="mock" checked />
+              <span><strong>Demo (Mock Skyshade)</strong> — local virtual light, safe to test without Home Assistant</span>
+            </label>
+            <label class="radio-row">
+              <input type="radio" name="backendMode" value="home_assistant" />
+              <span><strong>Live (Home Assistant)</strong> — sends validated calls to your HA instance over Tailscale</span>
+            </label>
+
+            <div id="haFields" class="sub-fields">
+              <label class="field">
+                <span>Home Assistant URL</span>
+                <input type="url" id="haBaseUrl" placeholder="https://homeassistant.your-tailnet.ts.net" />
+              </label>
+              <label class="field">
+                <span>Long-Lived Access Token (session memory only)</span>
+                <input type="password" id="haToken" placeholder="eyJhbGciOi..." autocomplete="off" />
+              </label>
+              <label class="field">
+                <span>Skyshade entity ID</span>
+                <input type="text" id="haEntityId" value="light.skyshade_bedroom" />
+              </label>
+              <div class="inline-actions">
+                <button type="button" id="testHaBtn" class="ghost-btn">Test HA connection</button>
+                <span id="haTestResult" class="hint-inline"></span>
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset class="settings-group">
+            <legend>AI model provider</legend>
+            <label class="field">
+              <span>Provider</span>
+              <select id="llmProvider">
+                <option value="demo">Built-in Demo Parser (no API key needed)</option>
+                <option value="claude">Claude (Anthropic Messages API)</option>
+                <option value="openai">GPT (OpenAI Chat Completions API)</option>
+              </select>
+            </label>
+            <label class="field" id="apiKeyField">
+              <span>API key (kept in server memory only, never saved to disk)</span>
+              <input type="password" id="sessionApiKey" placeholder="sk-ant-... or sk-..." autocomplete="off" />
+            </label>
+          </fieldset>
+
+          <div class="modal-footer">
+            <button type="button" id="resetDemoBtn" class="ghost-btn danger-text">Reset demo state</button>
+            <button type="submit" class="primary-btn">Save settings</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <script type="module" src="./engine/browser-api.js"></script>
+  </body>
+</html>

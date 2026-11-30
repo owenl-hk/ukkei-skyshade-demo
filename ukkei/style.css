@@ -205,8 +205,14 @@ main {
   display: flex;
   align-items: center;
   gap: 12px;
+  min-width: 0;
+}
+.home-label > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .home-label > span {
+  flex-shrink: 0;
   background: #e8e7db;
   border-radius: 12px;
   width: 38px;
@@ -255,6 +261,13 @@ main {
   align-items: center;
   margin-bottom: 24px;
   gap: 15px;
+}
+.page-title > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.page-title > .btn {
+  flex-shrink: 0;
 }
 .eyebrow {
   text-transform: uppercase;

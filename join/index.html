@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Ukkei is building a £15 infrared blaster for the appliances already in your student flat or halls.">
+  <meta name="theme-color" content="#f5efe6">
+  <title>Ukkei — Smart home, student budget</title>
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
+  <script src="./config.js" defer></script>
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <header class="site-header wrap">
+    <a class="brand" href="./" aria-label="Ukkei home"><img src="./icon.svg" alt="" width="36" height="36"> Ukkei</a>
+    <a class="nav-link" href="#landlords">For landlords <span aria-hidden="true">↗</span></a>
+  </header>
+  <main class="wrap">
+    <section class="hero" aria-labelledby="pitch">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="dot"></span> Accelerate:ME · Manchester</p>
+        <h1 id="pitch">Old appliances.<br><em>New tricks.</em></h1>
+        <p class="intro">An IR blaster that makes your old TV, heater or air conditioner smart for about <strong>£15</strong>. Built for students in flats and halls.</p>
+        <a class="button" href="#waitlist">Join the waitlist <span aria-hidden="true">↓</span></a>
+        <p class="traction"><strong id="signup-count">—</strong> <span id="signup-label">waitlist sign-ups</span> <span class="live" id="count-status">Connecting</span></p>
+      </div>
+      <div class="device-art">
+        <div class="art-label"><span>UKKEI / 01</span><span>INFRARED</span></div>
+        <svg viewBox="0 0 420 245" role="img" aria-labelledby="art-title">
+          <title id="art-title">Concept illustration of a Ukkei infrared blaster sending a signal</title>
+          <defs>
+            <linearGradient id="shell" x2="0.85" y2="1"><stop stop-color="#466454"/><stop offset="1" stop-color="#182e24"/></linearGradient>
+            <radialGradient id="halo"><stop stop-color="#f9e5c8"/><stop offset="1" stop-color="#f9e5c8" stop-opacity="0"/></radialGradient>
+          </defs>
+          <ellipse cx="212" cy="103" rx="166" ry="106" fill="url(#halo)"/>
+          <path d="M95 103a142 142 0 0 1 230 0M123 120a108 108 0 0 1 174 0M154 137a69 69 0 0 1 112 0" fill="none" stroke="#a86642" stroke-width="2" stroke-linecap="round"/>
+          <ellipse cx="210" cy="206" rx="127" ry="22" fill="#9e6343" opacity=".18"/>
+          <path d="M109 165h202v17c0 22-45 40-101 40s-101-18-101-40Z" fill="#14271e"/>
+          <ellipse cx="210" cy="164" rx="101" ry="39" fill="url(#shell)" stroke="#577261" stroke-width="2"/>
+          <path d="m190 165 20-17 20 17v20h-40Zm15 20v-15h10v15" stroke="#f5efe6" stroke-width="3" stroke-linejoin="round" fill="none"/>
+          <circle cx="210" cy="162" r="2.5" fill="#dfac77"/>
+          <circle cx="210" cy="211" r="3" fill="#dfac77"/>
+        </svg>
+        <div class="art-label"><span>CONCEPT ILLUSTRATION</span><span>NO REWIRING</span></div>
+      </div>
+    </section>
+
+    <section class="how" aria-labelledby="how-title">
+      <p class="eyebrow">How it works</p>
+      <h2 id="how-title">Keep the kit you have.</h2>
+      <ol class="steps">
+        <li><span>01</span><h3>Check your remote</h3><p>Ukkei is designed for appliances with an infrared remote.</p></li>
+        <li><span>02</span><h3>Place it nearby</h3><p>Give the blaster a clear line of sight, just like a regular remote.</p></li>
+        <li><span>03</span><h3>Use your phone</h3><p>The idea: turn compatible appliances on or off without hunting for the remote.</p></li>
+      </ol>
+    </section>
+
+    <div class="participate">
+      <section id="waitlist" class="panel" aria-labelledby="waitlist-title">
+        <p class="eyebrow">For students</p>
+        <h2 id="waitlist-title">Get first dibs.</h2>
+        <p>Join the free waitlist for Ukkei pilot updates.</p>
+        <form id="waitlist-form">
+          <label>Name<input name="name" autocomplete="name" required maxlength="100"></label>
+          <label>Email<input name="email" type="email" autocomplete="email" required maxlength="254"></label>
+          <label>University or halls <small>(optional)</small><input name="uni_halls" maxlength="160"></label>
+          <fieldset>
+            <legend>What would you like to control? <small>(optional)</small></legend>
+            <div class="choices">
+              <label><input type="checkbox" name="appliances" value="TV"> TV</label>
+              <label><input type="checkbox" name="appliances" value="Heater"> Heater</label>
+              <label><input type="checkbox" name="appliances" value="Air conditioner"> Air conditioner</label>
+            </div>
+          </fieldset>
+          <p class="fine">We’ll use these details to contact you about the Ukkei pilot.</p>
+          <button class="button" type="submit" disabled>Join the waitlist <span aria-hidden="true">→</span></button>
+          <p class="status" id="waitlist-status" role="status"></p>
+        </form>
+      </section>
+
+      <section id="deposit" class="panel deposit" aria-labelledby="deposit-title">
+        <p class="eyebrow">Optional · refundable</p>
+        <h2 id="deposit-title">Leave a £5 deposit.</h2>
+        <p>Want to do more than join the waitlist? Leave a refundable deposit for the planned Ukkei pilot. It’s not a purchase or a delivery guarantee.</p>
+        <form id="deposit-form">
+          <label>Email for checkout<input name="email" type="email" autocomplete="email" required maxlength="254"></label>
+          <button class="button" type="submit" disabled>Continue to £5 checkout <span aria-hidden="true">↗</span></button>
+          <p class="fine">Payment happens on Stripe. Joining the waitlist does not require a deposit.</p>
+          <p class="status" id="deposit-status" role="status"></p>
+        </form>
+      </section>
+    </div>
+
+    <section id="landlords" class="panel landlord" aria-labelledby="landlord-title">
+      <div>
+        <p class="eyebrow">For landlords &amp; accommodation teams</p>
+        <h2 id="landlord-title">Explore a pilot.</h2>
+        <p>Interested in trying Ukkei in your properties? Send a non-binding letter of intent so we can follow up.</p>
+      </div>
+      <form id="landlord-form" class="landlord-form">
+        <label>Name<input name="name" autocomplete="name" required maxlength="100"></label>
+        <label>Work email<input name="email" type="email" autocomplete="email" required maxlength="254"></label>
+        <label class="wide">Company or organisation<input name="company" autocomplete="organization" required maxlength="160"></label>
+        <label>Properties<input name="properties" type="number" min="1" max="1000000" step="1" required></label>
+        <label>Units <small>(optional)</small><input name="units" type="number" min="1" max="1000000" step="1"></label>
+        <label class="wide">Anything we should know? <small>(optional)</small><textarea name="message" rows="3" maxlength="1000"></textarea></label>
+        <label class="consent wide"><input name="consent" type="checkbox" required> <span>I’m interested in exploring a Ukkei pilot and agree to be contacted about it. This is not a commitment to buy.</span></label>
+        <div class="wide">
+          <button class="button" type="submit" disabled>Send letter of intent <span aria-hidden="true">→</span></button>
+          <p class="status" id="landlord-status" role="status"></p>
+        </div>
+      </form>
+    </section>
+    <noscript><p class="status">Enable JavaScript to use the forms and see the live count.</p></noscript>
+  </main>
+  <footer class="site-footer wrap">
+    <a class="brand" href="./"><img src="./icon.svg" alt="" width="30" height="30"> Ukkei</a>
+    <p>Smart home, student budget.</p>
+    <a href="https://owenl-hk.github.io/ukkei-skyshade-demo/ukkei/">See the Ukkei showcase <span aria-hidden="true">↗</span></a>
+  </footer>
+</body>
+</html>

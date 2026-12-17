@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Try SkyShade · Ukkei</title>
+  <meta name="description" content="A public SkyShade demo at the Ukkei booth.">
+  <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="/booth.css">
+</head>
+<body>
+  <main class="shell">
+    <section class="card" aria-labelledby="title">
+      <p class="eyebrow">Ukkei live booth</p>
+      <h1 id="title">Try SkyShade</h1>
+      <p class="intro">Control the real demo lamp. Only SkyShade is available here — nothing else in the home.</p>
+
+      <div class="lamp" aria-hidden="true">
+        <div class="glow" id="glow"></div>
+        <div class="bulb"></div>
+      </div>
+
+      <div class="state">
+        <strong id="state">Connecting…</strong>
+        <span id="detail">Checking the lamp</span>
+      </div>
+
+      <div class="actions" aria-label="SkyShade controls">
+        <button type="button" data-action="on">Turn on</button>
+        <button type="button" data-action="off" class="secondary">Turn off</button>
+      </div>
+
+      <h2>Scenes</h2>
+      <div class="scenes" aria-label="SkyShade scenes">
+        <button type="button" data-scene="movie">Movie night</button>
+        <button type="button" data-scene="relax">Unwind</button>
+        <button type="button" data-scene="read">Reading</button>
+        <button type="button" data-scene="daylight">Daylight</button>
+      </div>
+
+      <p class="message" id="message" role="status" aria-live="polite"></p>
+      <p class="note">Shared public demo. Controls are rate limited, so wait a minute if the lamp does not answer.</p>
+    </section>
+  </main>
+  <script type="module" src="/booth.js"></script>
+</body>
+</html>

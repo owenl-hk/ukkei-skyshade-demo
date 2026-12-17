@@ -5,4 +5,4 @@ export const LIGHT_SCENES = Object.freeze({
   read: { label: "Reading", brightness: 85, kelvin: 4000 },
   daylight: { label: "Daylight", brightness: 100, kelvin: 6500 },
 });
-export const DEFAULT_HA_ORIGIN = "https://homeassistant.taildd698b.ts.net";
+export const DEFAULT_HA_ORIGIN = "";
